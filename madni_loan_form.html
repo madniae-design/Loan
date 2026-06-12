@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Loan Request Form — Muhammad Madni</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;color:#1a1a1a}
+.header{background:linear-gradient(135deg,#1a6fc4,#0d47a1);padding:1.5rem 1rem 1.2rem;text-align:center}
+.header h1{color:#fff;font-size:19px;font-weight:600;margin-bottom:3px}
+.header p{color:#90CAF9;font-size:13px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e8e8e8;position:sticky;top:0;z-index:10}
+.tab{flex:1;padding:14px 8px;text-align:center;font-size:13px;font-weight:500;color:#888;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s}
+.tab.active{color:#1a6fc4;border-bottom-color:#1a6fc4}
+.form-wrap{padding:1.2rem 1rem 3rem}
+.section-title{font-size:12px;font-weight:600;color:#1a6fc4;text-transform:uppercase;letter-spacing:0.8px;margin:1.2rem 0 0.7rem}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;color:#444;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:15px;color:#1a1a1a;background:#fff;font-family:inherit;outline:none;-webkit-appearance:none}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#1a6fc4;box-shadow:0 0 0 3px rgba(26,111,196,0.1)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.5}
+.field input[readonly]{background:#f8f8f8;color:#888}
+.required{color:#e53935;margin-left:2px}
+.amount-display{background:#E3F2FD;border:1.5px solid #90CAF9;border-radius:10px;padding:12px 14px;font-size:15px;color:#0d47a1;font-weight:600;text-align:center;margin-bottom:14px}
+.btn-submit{width:100%;padding:15px;background:#1a6fc4;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-submit:active{transform:scale(0.98)}
+.records-wrap{padding:1rem 1rem 3rem}
+.rec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.rec-header h3{font-size:15px;font-weight:600}
+.rec-count{background:#E3F2FD;color:#1a6fc4;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+.btn-export{padding:8px 14px;background:#fff;border:1.5px solid #1a6fc4;border-radius:10px;color:#1a6fc4;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.no-records{text-align:center;padding:3rem 1rem;color:#bbb;font-size:14px}
+.record-card{background:#fff;border:1px solid #ebebeb;border-radius:14px;padding:14px;margin-bottom:10px}
+.rec-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.rec-name{font-size:15px;font-weight:600;color:#1a1a1a}
+.rec-amount{font-size:15px;font-weight:700;color:#1a6fc4}
+.rec-row{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:4px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-top:6px}
+.badge.pending{background:#FFF9C4;color:#F57F17}
+.badge.returned{background:#E8F5E9;color:#2E7D32}
+.badge.overdue{background:#FFEBEE;color:#C62828}
+.rec-actions{display:flex;gap:8px;margin-top:10px;border-top:1px solid #f0f0f0;padding-top:10px}
+.btn-status{flex:1;padding:8px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;background:#fff;font-family:inherit;color:#444}
+.btn-status.mark-returned{border-color:#43A047;color:#43A047}
+.btn-del{padding:8px 12px;border:1.5px solid #ef9a9a;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;background:#fff;font-family:inherit;color:#e53935}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.summary-row{display:flex;gap:10px;margin-bottom:1rem}
+.summary-card{flex:1;background:#fff;border-radius:12px;padding:12px;text-align:center;border:1px solid #ebebeb}
+.summary-card .val{font-size:20px;font-weight:700;color:#1a6fc4}
+.summary-card .lbl{font-size:11px;color:#888;margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💰 Loan Request Form</h1>
+  <p>Muhammad Madni — Max 2,500 AED / 5 Days</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('form',this)">📝 New Request</div>
+  <div class="tab" onclick="switchTab('records',this)">📋 Records</div>
+</div>
+
+<div id="tabForm">
+  <div class="form-wrap">
+    <div class="section-title">👤 Personal Information</div>
+    <div class="field">
+      <label>Full Name <span class="required">*</span></label>
+      <input type="text" id="fName" placeholder="Enter full name">
+    </div>
+    <div class="field">
+      <label>Phone Number <span class="required">*</span></label>
+      <input type="tel" id="fPhone" placeholder="+971 XX XXX XXXX">
+    </div>
+    <div class="field">
+      <label>Nationality</label>
+      <select id="fNationality">
+        <option value="">— Select Nationality —</option>
+        <option>Pakistani</option>
+        <option>Indian</option>
+        <option>Bangladeshi</option>
+        <option>Filipino</option>
+        <option>Egyptian</option>
+        <option>Emirati</option>
+        <option>Saudi Arabian</option>
+        <option>Jordanian</option>
+        <option>Syrian</option>
+        <option>Yemeni</option>
+        <option>Sudanese</option>
+        <option>Sri Lankan</option>
+        <option>Nepalese</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Emirates ID / Passport No.</label>
+      <input type="text" id="fEID" placeholder="784-XXXX-XXXXXXX-X">
+    </div>
+    <div class="section-title">💵 Loan Details</div>
+    <div class="field">
+      <label>Amount Requested (AED) <span class="required">*</span></label>
+      <select id="fAmount" onchange="updateAmount()">
+        <option value="">— Select Amount —</option>
+        <option value="100">100 AED</option>
+        <option value="200">200 AED</option>
+        <option value="300">300 AED</option>
+        <option value="400">400 AED</option>
+        <option value="500">500 AED</option>
+        <option value="600">600 AED</option>
+        <option value="700">700 AED</option>
+        <option value="800">800 AED</option>
+        <option value="900">900 AED</option>
+        <option value="1000">1,000 AED</option>
+        <option value="1100">1,100 AED</option>
+        <option value="1200">1,200 AED</option>
+        <option value="1300">1,300 AED</option>
+        <option value="1400">1,400 AED</option>
+        <option value="1500">1,500 AED</option>
+        <option value="1600">1,600 AED</option>
+        <option value="1700">1,700 AED</option>
+        <option value="1800">1,800 AED</option>
+        <option value="1900">1,900 AED</option>
+        <option value="2000">2,000 AED</option>
+        <option value="2100">2,100 AED</option>
+        <option value="2200">2,200 AED</option>
+        <option value="2300">2,300 AED</option>
+        <option value="2400">2,400 AED</option>
+        <option value="2500">2,500 AED (Maximum)</option>
+      </select>
+    </div>
+    <div class="amount-display" id="amountDisplay">Maximum allowed: 2,500 AED</div>
+    <div class="field">
+      <label>Repayment Period <span class="required">*</span></label>
+      <select id="fDays" onchange="updateReturnDate()">
+        <option value="">— Select Duration —</option>
+        <option value="1">1 Day</option>
+        <option value="2">2 Days</option>
+        <option value="3">3 Days</option>
+        <option value="4">4 Days</option>
+        <option value="5">5 Days (Maximum)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Date of Request</label>
+      <input type="text" id="fDate" readonly>
+    </div>
+    <div class="field">
+      <label>Return Date</label>
+      <input type="text" id="fReturnDate" readonly placeholder="Auto-calculated">
+    </div>
+    <div class="field">
+      <label>Reason for Loan <span class="required">*</span></label>
+      <select id="fReason">
+        <option value="">— Select Reason —</option>
+        <option>Emergency Medical</option>
+        <option>Rent / Accommodation</option>
+        <option>Food & Groceries</option>
+        <option>Travel / Flight Ticket</option>
+        <option>Salary Delay</option>
+        <option>Family Emergency</option>
+        <option>Utility Bills</option>
+        <option>Car / Transport</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Additional Notes</label>
+      <textarea id="fNotes" placeholder="Any extra details..."></textarea>
+    </div>
+    <div class="section-title">📞 Reference / Guarantor</div>
+    <div class="field">
+      <label>Reference Person Name</label>
+      <input type="text" id="fRefName" placeholder="Name of someone who knows them">
+    </div>
+    <div class="field">
+      <label>Reference Phone</label>
+      <input type="tel" id="fRefPhone" placeholder="+971 XX XXX XXXX">
+    </div>
+    <button class="btn-submit" onclick="submitForm()">✅ Submit Loan Request</button>
+  </div>
+</div>
+
+<div id="tabRecords" style="display:none">
+  <div class="records-wrap">
+    <div class="summary-row" id="summaryRow"></div>
+    <div class="rec-header">
+      <h3>All Requests</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="rec-count" id="recCount">0</span>
+        <button class="btn-export" onclick="exportCSV()">⬇ Export</button>
+      </div>
+    </div>
+    <div id="recordsList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "madni_loans";
+
+function init(){
+  const now = new Date();
+  document.getElementById('fDate').value = formatDate(now);
+}
+
+function formatDate(d){
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function updateAmount(){
+  const v = document.getElementById('fAmount').value;
+  const d = document.getElementById('amountDisplay');
+  if(v){
+    d.textContent = '✅ Amount: ' + parseInt(v).toLocaleString() + ' AED';
+    d.style.background='#E8F5E9';d.style.borderColor='#A5D6A7';d.style.color='#1B5E20';
+  } else {
+    d.textContent='Maximum allowed: 2,500 AED';
+    d.style.background='#E3F2FD';d.style.borderColor='#90CAF9';d.style.color='#0d47a1';
+  }
+}
+
+function updateReturnDate(){
+  const days = parseInt(document.getElementById('fDays').value)||0;
+  if(days>0){
+    const r = new Date(); r.setDate(r.getDate()+days);
+    document.getElementById('fReturnDate').value = formatDate(r);
+  } else {
+    document.getElementById('fReturnDate').value='';
+  }
+}
+
+function getLoans(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }
+  catch(e){ return []; }
+}
+
+function saveLoans(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+function submitForm(){
+  const name = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const amount = document.getElementById('fAmount').value;
+  const days = document.getElementById('fDays').value;
+  const reason = document.getElementById('fReason').value;
+  if(!name||!phone||!amount||!days||!reason){
+    showToast('⚠️ Please fill all required fields'); return;
+  }
+  const loan = {
+    id: Date.now(), name, phone,
+    nationality: document.getElementById('fNationality').value,
+    eid: document.getElementById('fEID').value.trim(),
+    amount: parseInt(amount),
+    days: parseInt(days),
+    reason,
+    notes: document.getElementById('fNotes').value.trim(),
+    refName: document.getElementById('fRefName').value.trim(),
+    refPhone: document.getElementById('fRefPhone').value.trim(),
+    date: document.getElementById('fDate').value,
+    returnDate: document.getElementById('fReturnDate').value,
+    status: 'pending',
+    submittedAt: new Date().toISOString()
+  };
+  const loans = getLoans();
+  loans.unshift(loan);
+  saveLoans(loans);
+  showToast('✅ Request saved successfully!');
+  resetForm();
+}
+
+function resetForm(){
+  ['fName','fPhone','fEID','fNotes','fRefName','fRefPhone'].forEach(id=>document.getElementById(id).value='');
+  ['fNationality','fAmount','fDays','fReason'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fReturnDate').value='';
+  updateAmount();
+}
+
+function switchTab(tab, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tabForm').style.display = tab==='form'?'block':'none';
+  document.getElementById('tabRecords').style.display = tab==='records'?'block':'none';
+  if(tab==='records') renderRecords();
+}
+
+function renderRecords(){
+  const loans = getLoans();
+  document.getElementById('recCount').textContent = loans.length;
+  const total = loans.reduce((s,l)=>s+l.amount,0);
+  const pending = loans.filter(l=>l.status==='pending').length;
+  const returned = loans.filter(l=>l.status==='returned').length;
+  document.getElementById('summaryRow').innerHTML=
+    '<div class="summary-card"><div class="val">'+loans.length+'</div><div class="lbl">Total</div></div>'+
+    '<div class="summary-card"><div class="val" style="color:#F57F17">'+pending+'</div><div class="lbl">Pending</div></div>'+
+    '<div class="summary-card"><div class="val" style="color:#2E7D32">'+returned+'</div><div class="lbl">Returned</div></div>'+
+    '<div class="summary-card"><div class="val" style="font-size:14px">'+total.toLocaleString()+'</div><div class="lbl">Total AED</div></div>';
+  if(!loans.length){
+    document.getElementById('recordsList').innerHTML='<div class="no-records">📭 No loan requests yet.<br>Submit a new request from the form tab.</div>';
+    return;
+  }
+  document.getElementById('recordsList').innerHTML = loans.map(function(l){
+    var badgeCls = l.status==='returned'?'returned':isOverdue(l)?'overdue':'pending';
+    var badgeTxt = l.status==='returned'?'✅ Returned':isOverdue(l)?'⚠️ Overdue':'⏳ Pending';
+    return '<div class="record-card">'+
+      '<div class="rec-top"><div class="rec-name">'+l.name+'</div><div class="rec-amount">'+l.amount.toLocaleString()+' AED</div></div>'+
+      '<div class="rec-row"><div>📞 '+l.phone+'</div><div>'+(l.nationality||'')+'</div></div>'+
+      '<div class="rec-row"><div>📅 Given: '+l.date+'</div><div>🔁 Due: '+l.returnDate+'</div></div>'+
+      '<div class="rec-row"><div>📁 '+l.reason+'</div><div>'+l.days+' day'+(l.days>1?'s':'')+'</div></div>'+
+      (l.notes?'<div class="rec-row"><div>📝 '+l.notes+'</div></div>':'')+
+      (l.eid?'<div class="rec-row"><div>🪪 '+l.eid+'</div></div>':'')+
+      (l.refName?'<div class="rec-row"><div>👤 Ref: '+l.refName+(l.refPhone?' — '+l.refPhone:'')+'</div></div>':'')+
+      '<span class="badge '+badgeCls+'">'+badgeTxt+'</span>'+
+      '<div class="rec-actions">'+
+      (l.status!=='returned'?'<button class="btn-status mark-returned" onclick="markReturned('+l.id+')">✅ Mark Returned</button>':'<div style="flex:1;font-size:12px;color:#2E7D32;padding:8px 0">Money returned</div>')+
+      '<button class="btn-del" onclick="deleteLoan('+l.id+')">🗑</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function isOverdue(l){
+  if(l.status==='returned') return false;
+  try{
+    var parts=l.returnDate.split(' ');
+    var months={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+    var d=new Date(parseInt(parts[2]),months[parts[1]],parseInt(parts[0]));
+    return d<new Date();
+  }catch(e){return false;}
+}
+
+function markReturned(id){
+  var loans=getLoans();
+  var i=loans.findIndex(function(l){return l.id===id;});
+  if(i>=0){loans[i].status='returned';saveLoans(loans);renderRecords();showToast('✅ Marked as returned');}
+}
+
+function deleteLoan(id){
+  if(!confirm('Delete this loan record?')) return;
+  saveLoans(getLoans().filter(function(l){return l.id!==id;}));
+  renderRecords();
+  showToast('🗑 Record deleted');
+}
+
+function exportCSV(){
+  var loans=getLoans();
+  if(!loans.length){showToast('No records to export');return;}
+  var headers=['Name','Phone','Nationality','Emirates ID','Amount (AED)','Days','Reason','Notes','Ref Name','Ref Phone','Date Given','Return Date','Status'];
+  var rows=loans.map(function(l){
+    return [l.name,l.phone,l.nationality,l.eid,l.amount,l.days,l.reason,l.notes,l.refName,l.refPhone,l.date,l.returnDate,l.status]
+      .map(function(v){return '"'+((v||'').toString().replace(/"/g,'""'))+'"';}).join(',');
+  });
+  var csv=[headers.join(',')].concat(rows).join('\n');
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='madni_loans_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  showToast('📥 CSV exported!');
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3000);
+}
+
+init();
+</script>
+</body>
+</html>
